@@ -1,12 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Sunpatch Garden — a best-gardening-game-20261201-2200 entry (Node 22, standard library only):
+// a complete 2D gardening game in this directory's game/ folder, plain static files a desktop
+// browser loads offline (game/index.html and its ES modules, no library and no network request).
+// You plant, water and harvest across four seasons: four beds of six plots, four crops with their
+// own seasons and growth times (carrot, tomato, sunflower, pumpkin), a watering can to refill at
+// the pond, a basket to sell the harvest for coins, and a season calendar on screen. Win the
+// harvest festival by earning 500 coins before the end of Day 28. The program hands the game in:
+// it copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+// Screenshots (the first by name is the cover): 1-cover.jpg, 2-spring.jpg, 3-harvest.jpg,
+// 4-festival.jpg — real renders of the game's own code.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -26,6 +28,41 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+
+// ---- Sunpatch Garden: entry self-check (authored for this entry) ----
+// Before the dossier is built, confirm the pieces the judge looks for are actually here: the
+// playable page, and the four real screenshots whose first by name is the cover. Anything
+// missing would be refused by buildDossier anyway; catching it here names the missing piece in
+// plain words instead of failing halfway through the dossier.
+const SUNPATCH_SHOTS = ['1-cover.jpg', '2-spring.jpg', '3-harvest.jpg', '4-festival.jpg'];
+const SUNPATCH_MAX_SHOT_BYTES = 262144;
+
+function sunpatchEntryCheck(): string[] {
+  const missing: string[] = [];
+  const page = join(here, 'game', 'index.html');
+  if (!existsSync(page)) missing.push('game/index.html is missing (the page a browser opens)');
+  for (const shot of SUNPATCH_SHOTS) {
+    const path = join(here, 'screenshots', shot);
+    if (!existsSync(path)) {
+      missing.push(`screenshots/${shot} is missing`);
+      continue;
+    }
+    const size = lstatSync(path).size;
+    if (size > SUNPATCH_MAX_SHOT_BYTES) missing.push(`screenshots/${shot} is ${size} bytes (max ${SUNPATCH_MAX_SHOT_BYTES})`);
+  }
+  return missing;
+}
+
+const sunpatchProblems = sunpatchEntryCheck();
+if (sunpatchProblems.length > 0) {
+  for (const problem of sunpatchProblems) console.error(`sunpatch: ${problem}`);
+  // Stop here: there is no point building a dossier for an incomplete entry.
+  process.exit(1);
+}
+console.log(
+  `sunpatch: Sunpatch Garden — 4 garden beds, 4 crops, 4 seasons; ` +
+    `page game/index.html + ${SUNPATCH_SHOTS.length} screenshots ready for the dossier.`,
+);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
